@@ -1,6 +1,7 @@
 import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 import { useCallback } from "react";
 import {
+  attachLockedLineGuards,
   configureMonaco,
   DEFAULT_CURSOR_COLUMN,
   DEFAULT_CURSOR_LINE,
@@ -21,38 +22,8 @@ export function TransformEditor({
     configureMonaco(monaco);
   };
 
-  const handleMount: OnMount = useCallback((editor) => {
-    const model = editor.getModel();
-    if (!model) {
-      return;
-    }
-
-    let restoring = false;
-
-    model.onDidChangeContent(() => {
-      if (restoring) {
-        return;
-      }
-
-      const enforced = enforceLockedLines(model.getValue());
-      if (enforced === model.getValue()) {
-        return;
-      }
-
-      restoring = true;
-      model.setValue(enforced);
-      restoring = false;
-    });
-
-    editor.onDidChangeCursorPosition((event) => {
-      const lineCount = model.getLineCount();
-      if (event.position.lineNumber === 1 || event.position.lineNumber === lineCount) {
-        editor.setPosition({
-          lineNumber: DEFAULT_CURSOR_LINE,
-          column: DEFAULT_CURSOR_COLUMN,
-        });
-      }
-    });
+  const handleMount: OnMount = useCallback((editor, monaco) => {
+    attachLockedLineGuards(editor, monaco);
 
     const placeDefaultCursor = () => {
       editor.setPosition({

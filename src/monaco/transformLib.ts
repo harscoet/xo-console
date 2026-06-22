@@ -53,6 +53,106 @@ export function enforceLockedLines(source: string): string {
   return [TRANSFORM_SIGNATURE, body, TRANSFORM_CLOSING].join("\n");
 }
 
+function isLockedLine(lineNumber: number, lineCount: number): boolean {
+  return lineNumber === 1 || lineNumber === lineCount;
+}
+
+function selectionIncludesEditableLines(
+  selection: import("monaco-editor").Selection,
+  lineCount: number,
+): boolean {
+  if (selection.isEmpty()) {
+    return false;
+  }
+
+  for (let line = selection.startLineNumber; line <= selection.endLineNumber; line++) {
+    if (line > 1 && line < lineCount) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+export function attachLockedLineGuards(
+  editor: import("monaco-editor").editor.IStandaloneCodeEditor,
+  monaco: typeof import("monaco-editor"),
+) {
+  const model = editor.getModel();
+  if (!model) {
+    return;
+  }
+
+  let restoring = false;
+
+  model.onDidChangeContent(() => {
+    if (restoring) {
+      return;
+    }
+
+    const enforced = enforceLockedLines(model.getValue());
+    if (enforced === model.getValue()) {
+      return;
+    }
+
+    restoring = true;
+    model.setValue(enforced);
+    restoring = false;
+  });
+
+  editor.onKeyDown((event) => {
+    const position = editor.getPosition();
+    const selection = editor.getSelection();
+    if (!position || !selection) {
+      return;
+    }
+
+    const lineCount = model.getLineCount();
+    if (selectionIncludesEditableLines(selection, lineCount)) {
+      return;
+    }
+
+    const onLockedLines =
+      isLockedLine(position.lineNumber, lineCount) ||
+      isLockedLine(selection.startLineNumber, lineCount) ||
+      isLockedLine(selection.endLineNumber, lineCount);
+
+    if (!onLockedLines) {
+      return;
+    }
+
+    if (
+      event.keyCode === monaco.KeyCode.KeyC &&
+      (event.ctrlKey || event.metaKey)
+    ) {
+      return;
+    }
+    if (
+      event.keyCode === monaco.KeyCode.KeyA &&
+      (event.ctrlKey || event.metaKey)
+    ) {
+      return;
+    }
+
+    const navigationKeys = [
+      monaco.KeyCode.LeftArrow,
+      monaco.KeyCode.RightArrow,
+      monaco.KeyCode.UpArrow,
+      monaco.KeyCode.DownArrow,
+      monaco.KeyCode.Home,
+      monaco.KeyCode.End,
+      monaco.KeyCode.PageUp,
+      monaco.KeyCode.PageDown,
+    ];
+    if (navigationKeys.includes(event.keyCode)) {
+      return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+  });
+}
+
 let monacoConfigured = false;
 
 export function configureMonaco(monaco: typeof import("monaco-editor")) {
