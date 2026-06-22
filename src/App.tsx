@@ -1,49 +1,69 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
+import { useMemo, useState } from "react";
+import { TransformEditor } from "./components/TransformEditor";
+import {
+  TRANSFORM_CLOSING,
+  TRANSFORM_SIGNATURE,
+} from "./monaco/transformLib";
+import type { JsonValue } from "./types/transform";
 import "./App.css";
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+const SAMPLE_VALUE: JsonValue = {
+  name: "Widget",
+  price: 42,
+  tags: ["new", "sale"],
+};
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+const SAMPLE_VARIABLES = {
+  productId: "prod_abc123",
+};
+
+function App() {
+  const [expression, setExpression] = useState("value");
+
+  const fullFunction = useMemo(
+    () => `${TRANSFORM_SIGNATURE}${expression}${TRANSFORM_CLOSING}`,
+    [expression],
+  );
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
+    <main className="app">
+      <header className="app__header">
+        <h1>xo-console</h1>
+        <p className="app__subtitle">
+          Edit only the return expression.{" "}
+          <code>value</code> is typed as <code>JsonValue</code>,{" "}
+          <code>variables</code> as <code>{"{ productId: string }"}</code>.
+        </p>
+      </header>
 
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
+      <section className="panel">
+        <h2>Transform</h2>
+        <TransformEditor
+          expression={expression}
+          onExpressionChange={setExpression}
         />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
+      </section>
+
+      <section className="panel panel--muted">
+        <h2>Context</h2>
+        <div className="context-grid">
+          <div>
+            <h3>value</h3>
+            <pre>{JSON.stringify(SAMPLE_VALUE, null, 2)}</pre>
+          </div>
+          <div>
+            <h3>variables</h3>
+            <pre>{JSON.stringify(SAMPLE_VARIABLES, null, 2)}</pre>
+          </div>
+        </div>
+      </section>
+
+      <section className="panel panel--muted">
+        <h2>Assembled function</h2>
+        <pre className="assembled">
+          <code>{fullFunction}</code>
+        </pre>
+      </section>
     </main>
   );
 }

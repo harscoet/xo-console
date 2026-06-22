@@ -13,8 +13,11 @@
     "windows": [
       {
         "title": "xo-console",
-        "width": 800,
-        "height": 600
+        "width": 1100,
+        "height": 1000,
+        "minWidth": 900,
+        "minHeight": 700,
+        "center": true
       }
     ],
     "security": {
