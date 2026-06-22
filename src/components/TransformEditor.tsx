@@ -87,6 +87,7 @@ export function TransformEditor({
           tabSize: 2,
           autoIndent: "full",
           detectIndentation: false,
+          fixedOverflowWidgets: true,
         }}
       />
     </div>

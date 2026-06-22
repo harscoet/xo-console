@@ -8,7 +8,7 @@ type JsonValue =
   | { [key: string]: JsonValue };
 
 interface Variables {
-  productId?: string;
+  productId?: string | null;
 }
 
 `;
@@ -60,6 +60,48 @@ export function configureMonaco(monaco: typeof import("monaco-editor")) {
     return;
   }
   monacoConfigured = true;
+
+  monaco.typescript.typescriptDefaults.setCompilerOptions({
+    // Monaco / editor runtime
+    target: monaco.typescript.ScriptTarget.ES2020, // Emit and type-check against ES2020 syntax and libs.
+    allowNonTsExtensions: true, // Allow virtual .ts files without a real file extension on disk.
+    noEmit: true, // Type-check only; Monaco does not emit JavaScript output files.
+    moduleResolution: monaco.typescript.ModuleResolutionKind.NodeJs, // Resolve imports the Node.js way (required for extra libs).
+
+    // Strict mode umbrella and core checks
+    strict: true, // Enables the main strict family below (null checks, implicit any, etc.).
+    strictNullChecks: true, // null and undefined are distinct; nullable values must be narrowed before use.
+    strictFunctionTypes: true, // Function parameters are checked contravariantly (stricter callback typing).
+    strictBindCallApply: true, // bind/call/apply must match the original function signature.
+    strictPropertyInitialization: true, // Class properties must be initialized in the constructor or at declaration.
+    noImplicitAny: true, // Error when TypeScript would infer the any type implicitly.
+    noImplicitThis: true, // Error when this has an implicit any type.
+    alwaysStrict: true, // Parse in strict mode and emit "use strict" semantics.
+    useUnknownInCatchVariables: true, // catch (e) types e as unknown instead of any.
+
+    // Unused code
+    noUnusedLocals: true, // Error on unused local variables.
+    noUnusedParameters: true, // Error on unused function parameters.
+
+    // Stricter nullability and access patterns
+    exactOptionalPropertyTypes: true, // Optional props differ from prop?: T | undefined; undefined must be explicit.
+    noUncheckedIndexedAccess: true, // obj[key] and arr[i] include undefined in the result type.
+    noPropertyAccessFromIndexSignature: true, // Force obj["key"] when the type only has an index signature.
+
+    // Control flow and overrides
+    noImplicitReturns: true, // All code paths in a function must return a value when a return type is declared.
+    noFallthroughCasesInSwitch: true, // Disallow switch cases that fall through without break/return.
+    noImplicitOverride: true, // Subclass overrides must use the override keyword.
+
+    // Disallowed patterns
+    allowUnreachableCode: false, // Error on code after return/throw/break/continue.
+    allowUnusedLabels: false, // Error on labels that are never used.
+  });
+
+  monaco.typescript.typescriptDefaults.setDiagnosticsOptions({
+    noSemanticValidation: false, // Keep type-aware diagnostics (strict rules, unused vars, null checks, etc.).
+    noSyntaxValidation: false, // Keep syntax diagnostics (parse errors, invalid statements, etc.).
+  });
 
   monaco.typescript.typescriptDefaults.addExtraLib(
     TRANSFORM_TYPE_LIB,
