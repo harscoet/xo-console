@@ -90,33 +90,6 @@ body {
   border: 1px solid #3a3a3a;
   border-radius: 8px;
   overflow: hidden;
-  background: #1e1e1e;
-}
-
-.transform-editor__signature {
-  margin: 0;
-  padding: 0.75rem 1rem 0;
-  font-family: Menlo, Monaco, "Courier New", monospace;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #9cdcfe;
-  background: #1e1e1e;
-  white-space: pre;
-  overflow-x: auto;
-}
-
-.transform-editor__signature:last-of-type {
-  padding: 0 1rem 0.75rem;
-}
-
-.transform-editor__body {
-  border-top: 1px solid #333;
-  border-bottom: 1px solid #333;
-  padding-left: 1rem;
-}
-
-.transform-editor__body .monaco-editor {
-  padding-left: 0 !important;
 }
 
 .assembled {

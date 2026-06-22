@@ -17,8 +17,20 @@ declare const variables: Variables;
 
 export const TRANSFORM_TYPE_LIB_URI = "file:///transform-types.d.ts";
 
-export const TRANSFORM_SIGNATURE = `function transform(value: JsonValue, variables: Variables): JsonValue {
-  return `;
-
-export const TRANSFORM_CLOSING = `;
+export const DEFAULT_TRANSFORM_SOURCE = `function transform(value: JsonValue, variables: Variables): JsonValue {
+  return value;
 }`;
+
+let monacoConfigured = false;
+
+export function configureMonaco(monaco: typeof import("monaco-editor")) {
+  if (monacoConfigured) {
+    return;
+  }
+  monacoConfigured = true;
+
+  monaco.typescript.typescriptDefaults.addExtraLib(
+    TRANSFORM_TYPE_LIB,
+    TRANSFORM_TYPE_LIB_URI,
+  );
+}
