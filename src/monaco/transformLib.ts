@@ -8,7 +8,7 @@ type JsonValue =
   | { [key: string]: JsonValue };
 
 interface Variables {
-  productId: string;
+  productId?: string;
 }
 
 `;
@@ -20,16 +20,36 @@ export const TRANSFORM_SIGNATURE =
 
 export const TRANSFORM_CLOSING = "}";
 
-export const DEFAULT_TRANSFORM_BODY = "  return value;";
+export const DEFAULT_TRANSFORM_BODY = "  \n  return value;";
+
+export const BODY_MIN_INDENT = 2;
+
+export const DEFAULT_CURSOR_LINE = 2;
+export const DEFAULT_CURSOR_COLUMN = BODY_MIN_INDENT + 1;
 
 export const DEFAULT_TRANSFORM_SOURCE = `${TRANSFORM_SIGNATURE}
 ${DEFAULT_TRANSFORM_BODY}
 ${TRANSFORM_CLOSING}`;
 
+function enforceBodyIndent(line: string): string {
+  const content = line.trimStart();
+  if (content === "") {
+    return " ".repeat(BODY_MIN_INDENT);
+  }
+
+  const indent = line.length - content.length;
+  if (indent < BODY_MIN_INDENT) {
+    return `${" ".repeat(BODY_MIN_INDENT)}${content}`;
+  }
+
+  return line;
+}
+
 export function enforceLockedLines(source: string): string {
   const lines = source.split("\n");
-  const body =
-    lines.length > 2 ? lines.slice(1, -1).join("\n") : DEFAULT_TRANSFORM_BODY;
+  const bodyLines =
+    lines.length > 2 ? lines.slice(1, -1) : DEFAULT_TRANSFORM_BODY.split("\n");
+  const body = bodyLines.map(enforceBodyIndent).join("\n");
   return [TRANSFORM_SIGNATURE, body, TRANSFORM_CLOSING].join("\n");
 }
 

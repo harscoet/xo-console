@@ -2,10 +2,10 @@ import Editor, { type BeforeMount, type OnMount } from "@monaco-editor/react";
 import { useCallback } from "react";
 import {
   configureMonaco,
+  DEFAULT_CURSOR_COLUMN,
+  DEFAULT_CURSOR_LINE,
   DEFAULT_TRANSFORM_SOURCE,
   enforceLockedLines,
-  TRANSFORM_CLOSING,
-  TRANSFORM_SIGNATURE,
 } from "../monaco/transformLib";
 
 interface TransformEditorProps {
@@ -34,29 +34,35 @@ export function TransformEditor({
         return;
       }
 
-      const lines = model.getValue().split("\n");
-      if (
-        lines[0] === TRANSFORM_SIGNATURE &&
-        lines[lines.length - 1] === TRANSFORM_CLOSING
-      ) {
+      const enforced = enforceLockedLines(model.getValue());
+      if (enforced === model.getValue()) {
         return;
       }
 
       restoring = true;
-      model.setValue(enforceLockedLines(model.getValue()));
+      model.setValue(enforced);
       restoring = false;
     });
 
     editor.onDidChangeCursorPosition((event) => {
       const lineCount = model.getLineCount();
       if (event.position.lineNumber === 1 || event.position.lineNumber === lineCount) {
-        const targetLine = Math.min(2, Math.max(2, lineCount - 1));
         editor.setPosition({
-          lineNumber: targetLine,
-          column: model.getLineMaxColumn(targetLine),
+          lineNumber: DEFAULT_CURSOR_LINE,
+          column: DEFAULT_CURSOR_COLUMN,
         });
       }
     });
+
+    const placeDefaultCursor = () => {
+      editor.setPosition({
+        lineNumber: DEFAULT_CURSOR_LINE,
+        column: DEFAULT_CURSOR_COLUMN,
+      });
+      editor.focus();
+    };
+
+    requestAnimationFrame(placeDefaultCursor);
   }, []);
 
   const handleChange = useCallback(
@@ -69,14 +75,19 @@ export function TransformEditor({
   return (
     <div className="transform-editor">
       <Editor
-        height="120px"
+        height="200px"
         language="typescript"
         theme="vs-dark"
         value={source}
         onChange={handleChange}
         beforeMount={handleBeforeMount}
         onMount={handleMount}
-        options={{ minimap: { enabled: false } }}
+        options={{
+          minimap: { enabled: false },
+          tabSize: 2,
+          autoIndent: "full",
+          detectIndentation: false,
+        }}
       />
     </div>
   );
